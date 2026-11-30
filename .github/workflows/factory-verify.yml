@@ -45,6 +45,14 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           fetch-depth: 1
+          clean: true
+
+      - name: Clean workspace before run
+        if: always()
+        shell: bash
+        run: |
+          rm -rf node_modules compiler/node_modules compiler/packages/snap/dist build
+          yarn cache clean >/dev/null 2>&1 || true
 
       - name: Set up Node from .nvmrc
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -81,3 +89,10 @@ jobs:
         shell: bash
         run: |
           test "$REPO" = "The-Resonance-Team/react-factory-test"
+
+      - name: Clean workspace after run
+        if: always()
+        shell: bash
+        run: |
+          rm -rf node_modules compiler/node_modules compiler/packages/snap/dist build
+          yarn cache clean >/dev/null 2>&1 || true
