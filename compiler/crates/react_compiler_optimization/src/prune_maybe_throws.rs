@@ -7,7 +7,9 @@
 //!
 //! Currently very conservative: only affects blocks with primitives, array
 //! literals without spreads, or object literals. Even a variable reference
-//! could throw due to TDZ.
+//! could throw due to TDZ. A spread operand may be an arbitrary iterable whose
+//! iterator throws, so any spread is treated as potentially throwing even when
+//! the operand is statically known to be an array.
 //!
 //! Analogous to TS `Optimization/PruneMaybeThrows.ts`.
 

@@ -34,7 +34,9 @@ import {printPlace} from '../HIR/PrintHIR';
  *
  * For now the analysis is very conservative, and only affects blocks with primitives,
  * array literals without spreads, or object literals. Even a variable reference could
- * throw bc of the TDZ.
+ * throw bc of the TDZ. A spread operand may be an arbitrary iterable whose iterator
+ * throws, so any spread is treated as potentially throwing even when the operand is
+ * statically known to be an array.
  */
 export function pruneMaybeThrows(fn: HIRFunction): void {
   const terminalMapping = pruneMaybeThrowsImpl(fn);
