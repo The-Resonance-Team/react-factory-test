@@ -10,10 +10,11 @@
 
 // Based on https://repl.it/site/blog/infinite-loops.
 
-// This should be reasonable for all loops in the source.
-// Note that if the numbers are too large, the tests will take too long to fail
-// for this to be useful (each individual test case might hit an infinite loop).
-const MAX_SOURCE_ITERATIONS = 6000;
+// Source loops may legitimately walk long strings, such as DEV error stacks
+// passed through escapeTextForBrowser while rendering a Suspense boundary.
+// Keep the ceiling high enough for those cases while still failing an actual
+// infinite loop in a reasonable time.
+const MAX_SOURCE_ITERATIONS = 60000;
 // Code in tests themselves is permitted to run longer.
 // For example, in the fuzz tester.
 const MAX_TEST_ITERATIONS = 5000;
