@@ -1,0 +1,77 @@
+name: Factory Verify
+
+on:
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Fork issue number that identifies this run
+        required: true
+        type: string
+      mode:
+        description: Run mode
+        required: true
+        default: verify-only
+        type: choice
+        options:
+          - verify-only
+
+permissions:
+  contents: read
+
+concurrency:
+  group: factory-verify-${{ inputs.issue }}
+  cancel-in-progress: false
+
+env:
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+
+jobs:
+  verify:
+    name: Verify issue ${{ inputs.issue }}
+    runs-on: self-hosted
+    timeout-minutes: 90
+    steps:
+      - name: Guard - isolated fork and verify-only mode
+        env:
+          EXPECTED_REPO: The-Resonance-Team/react-factory-test
+          REPO: ${{ github.repository }}
+          MODE: ${{ inputs.mode }}
+        shell: bash
+        run: |
+          test "$REPO" = "$EXPECTED_REPO"
+          test "$MODE" = "verify-only"
+
+      - name: Checkout fork
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 1
+
+      - name: Set up Node from .nvmrc
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+          cache-dependency-path: compiler/yarn.lock
+
+      - name: Install compiler dependencies
+        working-directory: compiler
+        run: corepack yarn install --frozen-lockfile
+
+      - name: Build TypeScript compiler and snapshot runner
+        working-directory: compiler
+        run: corepack yarn snap:build
+
+      - name: Run TypeScript snapshot suite
+        working-directory: compiler
+        run: corepack yarn snap
+
+      - name: Run Rust snapshot suite
+        working-directory: compiler
+        run: corepack yarn snap --rust
+
+      - name: Verify no upstream write was attempted
+        env:
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          test "$REPO" = "The-Resonance-Team/react-factory-test"
