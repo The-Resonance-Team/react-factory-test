@@ -68,6 +68,9 @@ jobs:
         working-directory: compiler
         run: yarn snap
 
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+
       - name: Run Rust snapshot suite
         working-directory: compiler
         run: yarn snap --rust
