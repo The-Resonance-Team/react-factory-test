@@ -50,24 +50,27 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
-          cache: yarn
-          cache-dependency-path: compiler/yarn.lock
+
+      # Node 24 no longer ships corepack and this self-hosted runner has no
+      # global yarn, so install the version pinned by packageManager explicitly.
+      - name: Install yarn 1.22.22
+        run: npm install --global yarn@1.22.22
 
       - name: Install compiler dependencies
         working-directory: compiler
-        run: corepack yarn install --frozen-lockfile
+        run: yarn install --frozen-lockfile
 
       - name: Build TypeScript compiler and snapshot runner
         working-directory: compiler
-        run: corepack yarn snap:build
+        run: yarn snap:build
 
       - name: Run TypeScript snapshot suite
         working-directory: compiler
-        run: corepack yarn snap
+        run: yarn snap
 
       - name: Run Rust snapshot suite
         working-directory: compiler
-        run: corepack yarn snap --rust
+        run: yarn snap --rust
 
       - name: Verify no upstream write was attempted
         env:
