@@ -32,8 +32,11 @@ import {printPlace} from '../HIR/PrintHIR';
  * continuations clear, while nulling out the handler tells us that control cannot flow
  * to the handler.
  *
- * For now the analysis is very conservative, and only affects blocks with primitives or
- * array/object literals. Even a variable reference could throw bc of the TDZ.
+ * For now the analysis is very conservative, and only affects blocks with primitives,
+ * array literals without spreads, or object literals. Even a variable reference could
+ * throw bc of the TDZ. A spread operand may be an arbitrary iterable whose iterator
+ * throws, so any spread is treated as potentially throwing even when the operand is
+ * statically known to be an array.
  */
 export function pruneMaybeThrows(fn: HIRFunction): void {
   const terminalMapping = pruneMaybeThrowsImpl(fn);
@@ -95,8 +98,12 @@ function pruneMaybeThrowsImpl(fn: HIRFunction): Map<BlockId, BlockId> | null {
 
 function instructionMayThrow(instr: Instruction): boolean {
   switch (instr.value.kind) {
-    case 'Primitive':
-    case 'ArrayExpression':
+    case 'ArrayExpression': {
+      return instr.value.elements.some(element => element.kind === 'Spread');
+    }
+    case 'Primitive': {
+      return false;
+    }
     case 'ObjectExpression': {
       return false;
     }
