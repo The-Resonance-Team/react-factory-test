@@ -34265,8 +34265,12 @@ function pruneMaybeThrowsImpl(fn) {
 }
 function instructionMayThrow(instr) {
     switch (instr.value.kind) {
-        case 'Primitive':
-        case 'ArrayExpression':
+        case 'ArrayExpression': {
+            return instr.value.elements.some(element => element.kind === 'Spread');
+        }
+        case 'Primitive': {
+            return false;
+        }
         case 'ObjectExpression': {
             return false;
         }
