@@ -6,7 +6,7 @@
  *
  * This source code is licensed under the MIT license found in the
  * LICENSE file in the root directory of this source tree.
- * @generated SignedSource<<60aa9a529431fce59abfaa3ad6d182bf>>
+ * @generated SignedSource<<cfd57b4737e873e5f86911c6b3c060dd>>
  */
 
 'use strict';
@@ -34091,8 +34091,12 @@ function pruneMaybeThrowsImpl(fn) {
 }
 function instructionMayThrow(instr) {
     switch (instr.value.kind) {
-        case 'Primitive':
-        case 'ArrayExpression':
+        case 'ArrayExpression': {
+            return instr.value.elements.some(element => element.kind === 'Spread');
+        }
+        case 'Primitive': {
+            return false;
+        }
         case 'ObjectExpression': {
             return false;
         }

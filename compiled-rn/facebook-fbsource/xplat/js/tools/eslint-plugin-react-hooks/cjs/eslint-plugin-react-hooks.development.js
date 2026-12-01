@@ -12,7 +12,7 @@
  * @lightSyntaxTransform
  * @preventMunge
  * @oncall react_core
- * @generated SignedSource<<7b1a1ba8a36d1d71f92436bb79bb0a0c>>
+ * @generated SignedSource<<7e4a2cc76014ed2340542386c9aeaaac>>
  */
 
 'use strict';
@@ -34312,8 +34312,12 @@ function pruneMaybeThrowsImpl(fn) {
 }
 function instructionMayThrow(instr) {
     switch (instr.value.kind) {
-        case 'Primitive':
-        case 'ArrayExpression':
+        case 'ArrayExpression': {
+            return instr.value.elements.some(element => element.kind === 'Spread');
+        }
+        case 'Primitive': {
+            return false;
+        }
         case 'ObjectExpression': {
             return false;
         }
